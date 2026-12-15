@@ -1,0 +1,129 @@
+<!-- Footer -->
+<footer class="bg-[#000000] py-2 text-white">
+    <div class="mx-auto max-w-[1060px] px-6 py-12">
+        <!-- Copyright -->
+        <div 
+            class="
+                pt-0 
+                text-center text-sm text-white
+            "
+        >
+            © {new Date().getFullYear()} Credit Check Online. All rights reserved.
+        </div>
+
+        <!-- Hamburger Button -->
+        <button
+            id="footer-toggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="footer-menu"
+            class="flex flex-col items-center justify-center mx-auto gap-[6px] cursor-pointer p-2 mt-8"
+        >
+            <span class="block w-7 h-[2px] bg-[#FFFFFF]"></span>
+            <span class="block w-7 h-[2px] bg-[#FFFFFF]"></span>
+            <span class="block w-7 h-[2px] bg-[#FFFFFF]"></span>
+        </button>        
+
+        <!-- Slide-in Menu -->
+        <nav
+            id="footer-menu"
+            inert
+            aria-hidden="true"
+            class="
+                fixed top-0 right-0 z-50 h-dvh w-4/5
+                bg-black shadow-xl
+                translate-x-full transition-transform
+                duration-500 ease-in-out overflow-y-auto
+            "
+        >
+            <!-- Close Button -->
+            <button
+                id="footer-close"
+                type="button"
+                aria-label="Close menu"
+                class="absolute top-3 left-3 p-2 cursor-pointer text-white"
+            >
+                <svg
+                    class="w-8 h-8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        d="M6 6L18 18M18 6L6 18"
+                    />
+                </svg>
+            </button>
+
+            <!-- Navigation Links -->
+            <div class="flex flex-col items-center gap-6 pt-16 font-semibold text-white">
+                <a href="/" class="hover:text-[#008bc2] transition-colors">
+                    Home
+                </a>
+
+                <a href="/articles" class="hover:text-[#008bc2] transition-colors">
+                    Articles
+                </a>
+
+                <a href="/about" class="hover:text-[#008bc2] transition-colors">
+                    About Us
+                </a>
+
+                <a href="/contact" class="hover:text-[#008bc2] transition-colors">
+                    Contact Us
+                </a>
+
+                <a href="/privacy-policy" class="hover:text-[#008bc2] transition-colors">
+                    Privacy Policy
+                </a>              
+
+                <a href="/terms-and-conditions" class="hover:text-[#008bc2] transition-colors">
+                    Terms and Conditions
+                </a>
+
+                <a href="/sitemap-index.xml" class="hover:text-[#008bc2] transition-colors">
+                    Sitemap
+                </a>                
+            </div>
+        </nav>        
+    </div>
+</footer>
+
+<script is:inline>
+    const menu = document.getElementById('footer-menu');
+    const openBtn = document.getElementById('footer-toggle');
+    const closeBtn = document.getElementById('footer-close');
+
+    function openMenu() {
+        menu?.classList.remove('translate-x-full');
+        menu?.classList.add('translate-x-0');
+        menu?.removeAttribute('inert');
+        menu?.setAttribute('aria-hidden', 'false');
+        openBtn?.setAttribute('aria-expanded', 'true');
+        //document.body.classList.add('overflow-hidden');
+        closeBtn?.focus();
+    }
+
+    function closeMenu() {
+        menu?.classList.remove('translate-x-0');
+        menu?.classList.add('translate-x-full');
+        openBtn?.setAttribute('aria-expanded', 'false');
+        openBtn?.focus();
+        menu?.setAttribute('inert', '');
+        menu?.setAttribute('aria-hidden', 'true');
+        //document.body.classList.remove('overflow-hidden');
+    }
+
+    openBtn?.addEventListener('click', openMenu);
+    closeBtn?.addEventListener('click', closeMenu);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' &&
+            openBtn?.getAttribute('aria-expanded') === 'true') {
+            closeMenu();
+        }
+    });
+</script>
