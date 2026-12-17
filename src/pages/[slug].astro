@@ -1,0 +1,153 @@
+
+---
+import PostLayout from '../layouts/PostLayout.astro';
+
+export async function getStaticPaths() {
+  function parseFrontmatter(content: string) {
+    const match = content.match(/^---\s*([\s\S]*?)\s*---\s*([\s\S]*)$/);
+
+    if (!match) {
+      throw new Error('Invalid article frontmatter');
+    }
+
+    const data: Record<string, string> = {};
+
+    for (const line of match[1].split('\n')) {
+      const field = line.match(/^(\w+):\s*["']?(.*?)["']?\s*$/);
+
+      if (field) {
+        data[field[1]] = field[2];
+      }
+    }
+
+    return {
+      data,
+      body: match[2],
+    };
+  }
+
+  const files = import.meta.glob(
+    '../content/articles/*.md',
+    {
+      eager: true,
+      query: '?raw',
+      import: 'default',
+    }
+  );
+
+  return Object.entries(files).map(([path, content]) => {
+    const article = parseFrontmatter(content as string);
+
+    const filename = path.split('/').pop()!.replace(/\.md$/, '');
+
+    const slug =
+      article.data.slug?.trim().replace(/^\/+|\/+$/g, '') ||
+      filename;
+
+    console.log('Article:', path, 'Slug:', slug);
+
+    return {
+      params: {
+        slug: slug,
+      },
+      props: {
+        article,
+      },
+    };
+  });
+}
+
+const { article } = Astro.props;
+
+const title = article.data.title;
+const cleanText = article.body
+  .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+  .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+  .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/^#{1,6}\s+/gm, '')
+  .replace(/[#*`>_~]/g, '')
+  .replace(/&nbsp;/gi, ' ')
+  .replace(/&amp;/gi, '&')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+const maxLength = 155;
+
+const description =
+  cleanText.length > maxLength
+    ? cleanText.slice(0, maxLength - 3).replace(/\s+\S*$/, '') + '...'
+    : cleanText;
+
+---
+
+<PostLayout
+  title={`${title}`}
+  description={description}
+>
+  <section class="mx-auto max-w-[1060px] px-6 py-24">
+    <div class="max-w-full">
+      <h1 class="mb-8 text-4xl font-bold">
+          {article.data.title}
+      </h1>
+
+      <div class="article-content">
+          <Fragment set:html={article.body} />
+      </div>
+
+      <style>
+        .article-content ol {
+          list-style-type: decimal !important;
+          list-style-position: outside;
+          padding-left: 1.5rem;
+        }
+
+        .article-content ul {
+          list-style-type: disc !important;
+          list-style-position: outside;
+          padding-left: 1.5rem;
+        }
+
+        .article-content li {
+          display: list-item;
+        }
+
+        .article-content :global(h1) {
+          font-size: 2.5rem;
+          font-weight: 700;
+          margin-bottom: 1.5rem;
+        }
+
+        .article-content :global(h2) {
+          font-size: 2rem;
+          font-weight: 600;
+          margin: 2rem 0 1rem;
+        }
+
+        .article-content :global(p) {
+          font-size: 1rem;
+          line-height: 1.8;
+          margin-bottom: 1.25rem;
+        }
+
+        .article-content :global(a) {
+          color: #3b82f6;
+          text-decoration: underline;
+        }
+
+        .article-content :global(img) {
+          max-width: 100%;
+          height: auto;
+          border-radius: 8px;
+        }
+
+        .article-content :global(ul),
+        .article-content :global(ol) {
+          padding-left: 1.5rem;
+          margin-bottom: 1.5rem;
+        }
+      </style>            
+    </div>
+  </section>
+</PostLayout>

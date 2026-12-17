@@ -1,0 +1,129 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+// Parse Markdown frontmatter
+function parseFrontmatter(content: string) {
+  const match = content.match(/^---\s*([\s\S]*?)\s*---\s*([\s\S]*)$/);
+
+  if (!match) {
+    throw new Error('Invalid article frontmatter');
+  }
+
+  const data: Record<string, string> = {};
+
+  for (const line of match[1].split('\n')) {
+    const field = line.match(/^(\w+):\s*["']?(.*?)["']?\s*$/);
+
+    if (field) {
+      data[field[1]] = field[2];
+    }
+  }
+
+  return {
+    data,
+    body: match[2],
+  };
+}
+
+// Load all Markdown files
+const files = import.meta.glob(
+  '../../content/articles/*.md',
+  {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  }
+);
+
+// Convert files into articles array
+const articles = Object.entries(files).map(([path, content]) => {
+  const article = parseFrontmatter(content as string);
+
+  const cleanText = article.body
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<[^>]+>/g, ' ')               // Remove HTML tags
+    .replace(/!\[.*?\]\(.*?\)/g, '')        // Remove Markdown images
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Keep link text
+    .replace(/^#{1,6}\s+.*$/gm, '')        // Remove Markdown headings
+    .replace(/[#*`>_~]/g, '')               // Remove Markdown symbols
+    .replace(/&nbsp;/gi, ' ')               // Remove HTML spaces
+    .replace(/&amp;/gi, '&')                // Decode ampersands
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const description = cleanText
+    .split(/\s+/)
+    .slice(0, 50) // Limit to 50 words
+    .join(' ');
+
+  return {
+    ...article,
+    description: description ? `${description}...` : '',
+  };
+});
+
+// Sort newest articles first
+articles.sort((a, b) => {
+  return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
+});
+
+---
+
+<Layout
+  title="Articles"
+  description="Check your credit score online with a detailed credit report"
+>
+	<section class="mx-auto max-w-[1060px] px-6 py-24">
+		<div class="max-w-full">
+
+    <h1 class="text-2xl md:text-3xl font-bold text-[#008bc2] leading-tight mb-3">
+      Articles
+    </h1>
+
+      {articles.map((article) => (
+        <article>
+
+         
+
+            {article.data.date && (
+              <p class="mb-3 text-sm text-gray-500">
+                {new Date(article.data.date).toLocaleDateString('en-ZA', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </p>
+            )}
+
+            <h2 class="pb-4 pt-4 text-2xl md:text-2xl font-bold capitalize text-brand-blue leading-snug">
+              <a
+                href={`/${article.data.slug}`}
+                class="transition hover:text-[#000000]"
+              >
+                {article.data.title}
+              </a>
+            </h2>
+
+            <p class="pb-6 text-sm text-[#2e2e2e] font-normal text-body-text leading-tight">
+              {article.description}
+            </p>
+
+            <a
+              href={`/${article.data.slug}`}
+              class="inline-block text-sm text-[#008bc2] hover:text-[#2e2e2e] mb-6"
+            >
+              Continue reading
+            </a>
+
+     
+
+        </article>
+        <div class="border-b border-gray-200"></div>
+      ))}
+
+
+    </div>
+  </section>
+
+</Layout>
